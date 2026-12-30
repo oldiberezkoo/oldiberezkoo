@@ -95,49 +95,6 @@ def banner(mode, count):
     save("winter", frames, 100)
 
 
-def snake(days):
-    # Follow a continuous zigzag through the calendar, Sunday at the top.
-    keys = sorted(days)
-    first = datetime.fromisoformat(keys[0])
-    offset = (first.weekday() + 1) % 7
-    cells = {divmod(i + offset, 7): days[key] for i, key in enumerate(keys)}
-    cols = max(x for x, y in cells) + 1
-    path = sorted(cells, key=lambda pt: (pt[0], pt[1] if pt[0] % 2 == 0 else -pt[1]))
-
-    def pos(pt):
-        return (480 - cols * 9 + 18 * pt[0] + 2, 12 + 18 * pt[1])
-
-    def tile(p, pt, color):
-        x, y = pos(pt)
-        p.rounded_rectangle((x, y, x + 13, y + 13), 3, color)
-
-    base = Image.new("RGB", (960, 146), "#09132b")
-    p = ImageDraw.Draw(base)
-    for pt, c in cells.items():
-        tile(
-            p,
-            pt,
-            ["#192c49", "#20536b", "#258888", "#46cbac", "#a3ffe1"][
-                sum(c >= v for v in [1, 5, 15, 40])
-            ],
-        )
-    frames = [base.copy()]
-    for i, pt in enumerate(path):
-        tile(p, pt, "#192c49")
-        if i % 2 and i < len(path) - 1:
-            continue
-        f = base.copy()
-        q = ImageDraw.Draw(f)
-        for j, part in enumerate(path[max(0, i - 7) : i + 1]):
-            tile(q, part, ["#ff667d", "#ffe09d", "#63eac6"][j % 3])
-        tile(q, pt, "#fff4ce")
-        x, y = pos(pt)
-        for a in (3, 9):
-            q.rectangle((x + a, y + 5, x + a + 1, y + 7), "#132443")
-        frames.append(f)
-    save("snake", frames, [2300] + [100] * (len(frames) - 1))
-
-
 def snowman():
     frames = []
     for i in range(12):
@@ -156,8 +113,11 @@ def snowman():
         for pt in [(12, 11), (18, 11), (15, 22), (15, 26)]:
             p.point(pt, "#09132b")
         p.line((15, 13, 18, 13), "#ff9226", 2)
-        frames.append(f.resize((96, 96), 0))
-    save("snowman", frames, 140)
+        scene = Image.open("art/forest.png").convert("RGB")
+        mask = f.convert("L").point(lambda v: 255 if v > 40 else 0)
+        scene.paste(f.resize((64, 64), 0), (437, 35), mask.resize((64, 64), 0))
+        frames.append(scene)
+    save("forest", frames, 140)
 
 
 def picture(name, alt, width="100%"):
@@ -174,7 +134,6 @@ def render(now, days):
     )
     recent = sum(days[k] for k in sorted(days)[-30:])
     banner(mode, recent)
-    snake(days)
     snowman()
     lines = [
         picture(
@@ -191,18 +150,17 @@ def render(now, days):
         lines.append(
             f'<p align="center"><code>2027 in ~{hours}h · Tashkent · {now:%d %b, %H:%M}</code></p>'
         )
-    stats = (
-        f"**{sum(days.values()):,} contributions** · {recent:,} in the last 30 days"
-        + (" · More activity lights up the tree" if mode != "quiet" else "")
-    )
     readme = Path("README.md")
-    text = readme.read_text(encoding="utf-8")
-    for key, value in [("banner", "\n\n".join(lines)), ("stats", stats)]:
-        start, end = f"<!-- {key} -->", f"<!-- /{key} -->"
-        before, rest = text.split(start)
-        _, after = rest.split(end)
-        text = before + start + "\n" + value + "\n" + end + after
-    readme.write_text(text, encoding="utf-8")
+    before, rest = readme.read_text(encoding="utf-8").split("<!-- banner -->")
+    _, after = rest.split("<!-- /banner -->")
+    readme.write_text(
+        before
+        + "<!-- banner -->\n"
+        + "\n\n".join(lines)
+        + "\n<!-- /banner -->"
+        + after,
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

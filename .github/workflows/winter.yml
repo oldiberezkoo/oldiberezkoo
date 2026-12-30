@@ -30,7 +30,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Publish changed images and countdown
         run: |
-          git add README.md winter.gif winter.png snake.gif snake.png snowman.gif snowman.png
+          git add README.md winter.gif winter.png forest.gif forest.png
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
