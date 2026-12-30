@@ -1,26 +1,15 @@
-```bash
-oldiberezkoo@github:~$ whoami
-┌──────────────────────────────────────────┐
-│ 🔵 Running identity.sh...                │
-└──────────────────────────────────────────┘
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./winter.png">
+  <img src="./winter.gif" width="100%" alt="oldiberezkoo — Happy New Year, 2027!">
+</picture>
 
-[■■■■■■■■■■■■■■■■■■■■] 100%
+```console
+$ whoami
+oldiberezkoo · Full-Stack Software Engineer
 
-OUTPUT:
-┌───────────────┐
-│ oldiberezkoo  │ FullStack Software Engineer
-│ LOCATION      │ Tashkent
-│ STATUS        │ freelance...
-└───────────────┘
-
-@github:~$ contact --list
-┌──────────────────────────────────────────┐
-│ 🔵 Loading contact information...        │
-└──────────────────────────────────────────┘
-
-📧 Telegram: oldiberezko.t.me
-🌐 WEBSITE:  https://gravatar.com/oldiberezko
-
-
-oldiberezkoo@github:~$ _ ...
+$ cat ~/.profile
+location="Tashkent, Uzbekistan"
+status="Freelancing"
 ```
+
+**Get in touch** · [Telegram ↗](https://t.me/oldiberezko) · [Gravatar ↗](https://gravatar.com/oldiberezko)
