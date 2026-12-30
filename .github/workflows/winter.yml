@@ -20,19 +20,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
       - run: python -m pip install Pillow==13.0.0
-      - run: python profile_art.py
+      - name: Render and publish from the latest main
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Publish changed images and countdown
         run: |
-          git add README.md winter.gif winter.png forest.gif forest.png
-          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh winter profile"
-          git push
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git checkout --detach FETCH_HEAD
+            base=$(git rev-parse HEAD)
+            python profile_art.py
+            git add README.md winter.gif winter.png forest.gif forest.png
+            git diff --cached --quiet && exit 0
+            git commit -m "Refresh winter profile"
+            git push origin HEAD:refs/heads/main && exit 0
+
+            # Rebuild generated images only if another commit won the race.
+            remote=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+            if [ "$remote" = "$base" ]; then exit 1; fi
+            echo "main changed during attempt $attempt"
+          done
+          echo "::error::main changed during all three publish attempts"
+          exit 1
